@@ -1,0 +1,177 @@
+/* =============================================
+   ExpenseTracker - Unified Design System CSS
+   Financial Clarity
+   ============================================= */
+
+/* ---- Stitched Border Effects ---- */
+.stitched-border {
+    border: 1px solid #e1e3e4;
+    position: relative;
+}
+.stitched-border::before {
+    content: '';
+    position: absolute;
+    top: 4px; left: 4px; right: 4px; bottom: 4px;
+    border: 2px dashed #97f5cc;
+    border-radius: inherit;
+    pointer-events: none;
+}
+.stitched-border-primary {
+    position: relative;
+}
+.stitched-border-primary::before {
+    content: '';
+    position: absolute;
+    top: 4px; left: 4px; right: 4px; bottom: 4px;
+    border: 2px dashed rgba(255, 255, 255, 0.4);
+    border-radius: inherit;
+    pointer-events: none;
+}
+
+/* ---- Soft Ambient Shadow ---- */
+.shadow-soft {
+    box-shadow: 0px 10px 25px rgba(0,0,0,0.03);
+}
+
+/* ---- Input Focus Glow ---- */
+.input-glow:focus-within {
+    box-shadow: 0px 0px 0px 4px rgba(16, 185, 129, 0.1);
+    border-color: #10b981;
+}
+
+/* ---- Sidebar Active State ---- */
+.nav-item-active {
+    color: #006c49 !important;
+    font-weight: 700;
+    background-color: rgba(151, 245, 204, 0.15);
+}
+
+/* ---- Toast Notification ---- */
+#toast-container {
+    position: fixed;
+    top: 24px;
+    right: 24px;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.toast {
+    padding: 14px 24px;
+    border-radius: 12px;
+    font-family: 'Manrope', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    color: #fff;
+    animation: slideIn 0.3s ease, fadeOut 0.3s ease 2.7s forwards;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+    max-width: 380px;
+}
+.toast-success { background-color: #10b981; }
+.toast-error   { background-color: #ba1a1a; }
+.toast-info    { background-color: #006c49; }
+
+@keyframes slideIn {
+    from { transform: translateX(100%); opacity: 0; }
+    to   { transform: translateX(0); opacity: 1; }
+}
+@keyframes fadeOut {
+    from { opacity: 1; }
+    to   { opacity: 0; }
+}
+
+/* ---- Loading Spinner ---- */
+.loading-overlay {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 48px;
+    flex-direction: column;
+    gap: 16px;
+}
+.spinner {
+    width: 40px;
+    height: 40px;
+    border: 4px solid #e1e3e4;
+    border-top-color: #10b981;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+/* ---- Empty State ---- */
+.empty-state {
+    text-align: center;
+    padding: 64px 24px;
+    color: #6c7a71;
+}
+.empty-state .material-symbols-outlined {
+    font-size: 64px;
+    color: #bbcabf;
+    margin-bottom: 16px;
+}
+
+/* ---- Confirmation Modal ---- */
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 9998;
+    animation: fadeIn 0.2s ease;
+}
+.modal-box {
+    background: #ffffff;
+    border-radius: 16px;
+    padding: 32px;
+    max-width: 420px;
+    width: 90%;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+}
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+}
+
+/* ---- Responsive Adjustments ---- */
+@media (max-width: 768px) {
+    .main-content {
+        padding-top: 80px !important;
+    }
+}
+
+/* ---- Scrollbar Styling ---- */
+::-webkit-scrollbar {
+    width: 6px;
+}
+::-webkit-scrollbar-track {
+    background: #f3f4f5;
+}
+::-webkit-scrollbar-thumb {
+    background: #bbcabf;
+    border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: #6c7a71;
+}
+
+/* ---- Table Action Buttons ---- */
+.action-btn {
+    padding: 6px;
+    border-radius: 8px;
+    transition: all 0.2s;
+    cursor: pointer;
+    border: none;
+    background: transparent;
+}
+.action-btn:hover {
+    background-color: rgba(16, 185, 129, 0.1);
+}
+.action-btn-danger:hover {
+    background-color: rgba(186, 26, 26, 0.1);
+    color: #ba1a1a;
+}

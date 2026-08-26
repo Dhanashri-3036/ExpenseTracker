@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>Reports - ExpenseTracker</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+tailwind.config = {
+    theme: {
+        extend: {
+            colors: {
+                "on-primary": "#ffffff", "error-container": "#ffdad6", "secondary": "#006c4e",
+                "primary-container": "#10b981", "outline-variant": "#bbcabf", "surface-bright": "#f8f9fa",
+                "surface": "#f8f9fa", "tertiary": "#1b6b4f", "on-primary-container": "#00422b",
+                "primary-fixed": "#6ffbbe", "surface-container-high": "#e7e8e9",
+                "secondary-container": "#97f5cc", "surface-variant": "#e1e3e4",
+                "surface-container-lowest": "#ffffff", "primary": "#006c49",
+                "on-secondary-container": "#007353", "inverse-surface": "#2e3132",
+                "outline": "#6c7a71", "inverse-on-surface": "#f0f1f2",
+                "on-surface": "#191c1d", "surface-container-low": "#f3f4f5",
+                "tertiary-container": "#67b191", "surface-container": "#edeeef",
+                "on-error": "#ffffff", "on-error-container": "#93000a",
+                "surface-dim": "#d9dadb", "error": "#ba1a1a", "on-background": "#191c1d",
+                "background": "#f8f9fa", "surface-container-highest": "#e1e3e4",
+                "on-surface-variant": "#3c4a42", "secondary-fixed": "#97f5cc",
+                "on-secondary": "#ffffff"
+            },
+            borderRadius: { DEFAULT: "0.25rem", lg: "0.5rem", xl: "0.75rem", full: "9999px" },
+            spacing: { "gutter": "24px", "section-margin": "48px", "card-gap": "24px", "base": "8px", "container-padding": "32px" },
+            fontFamily: { "headline-lg": ["Manrope"], "display-lg": ["Manrope"], "label-sm": ["JetBrains Mono"], "body-md": ["Manrope"], "headline-lg-mobile": ["Manrope"], "title-md": ["Manrope"] },
+            fontSize: {
+                "headline-lg": ["24px", { lineHeight: "32px", fontWeight: "700" }],
+                "display-lg": ["40px", { lineHeight: "48px", letterSpacing: "-0.02em", fontWeight: "800" }],
+                "label-sm": ["13px", { lineHeight: "16px", letterSpacing: "0.05em", fontWeight: "500" }],
+                "body-md": ["16px", { lineHeight: "24px", fontWeight: "400" }],
+                "headline-lg-mobile": ["20px", { lineHeight: "28px", fontWeight: "700" }],
+                "title-md": ["18px", { lineHeight: "24px", fontWeight: "600" }]
+            }
+        }
+    }
+}
+</script>
+</head>
+<body class="bg-background text-on-background font-body-md h-screen overflow-y-auto flex selection:bg-primary-container">
+
+<!-- Sidebar -->
+<aside id="sidebar" class="hidden md:flex flex-col h-screen w-64 fixed left-0 top-0 bg-surface shadow-md border-r-2 border-dashed border-secondary-container z-20"></aside>
+
+<!-- Main Content -->
+<main class="flex-1 w-full md:ml-64 bg-surface-container-low min-h-screen">
+<div class="max-w-[1440px] mx-auto p-container-padding">
+    <header class="mb-section-margin">
+        <h1 class="font-display-lg text-display-lg text-on-background mb-2">Reports</h1>
+        <p class="font-body-md text-body-md text-outline">Analytics and spending breakdown.</p>
+    </header>
+
+    <!-- Summary Row -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter mb-gutter">
+        <div class="bg-primary text-on-primary rounded-xl p-6 shadow-sm stitched-border-primary">
+            <div class="flex items-center gap-4">
+                <span class="material-symbols-outlined text-3xl" style="font-variation-settings:'FILL' 1;">account_balance_wallet</span>
+                <div>
+                    <p class="font-label-sm text-label-sm opacity-80 uppercase tracking-widest">This Month</p>
+                    <h3 id="totalThisMonth" class="font-headline-lg text-headline-lg font-bold">--</h3>
+                </div>
+            </div>
+        </div>
+        <div class="bg-surface-container-lowest rounded-xl p-6 shadow-[0px_10px_25px_rgba(0,0,0,0.03)] stitched-border">
+            <div class="flex items-center gap-4">
+                <span class="material-symbols-outlined text-3xl text-tertiary" style="font-variation-settings:'FILL' 1;">history</span>
+                <div>
+                    <p class="font-label-sm text-label-sm text-outline uppercase tracking-widest">Last Month</p>
+                    <h3 id="totalLastMonth" class="font-headline-lg text-headline-lg font-bold text-on-surface">--</h3>
+                </div>
+            </div>
+        </div>
+        <div class="bg-surface-container-lowest rounded-xl p-6 shadow-[0px_10px_25px_rgba(0,0,0,0.03)] stitched-border">
+            <div class="flex items-center gap-4">
+                <span id="trendIcon" class="material-symbols-outlined text-3xl text-primary" style="font-variation-settings:'FILL' 1;">trending_up</span>
+                <div>
+                    <p class="font-label-sm text-label-sm text-outline uppercase tracking-widest">Change</p>
+                    <h3 id="monthChange" class="font-headline-lg text-headline-lg font-bold text-on-surface">--</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Row -->
+    <div class="grid grid-cols-1 md:grid-cols-12 gap-gutter mb-gutter">
+        <!-- Category Breakdown (Donut) -->
+        <div class="md:col-span-5">
+            <div class="bg-surface-container-lowest rounded-xl p-6 shadow-[0px_10px_25px_rgba(0,0,0,0.03)] stitched-border">
+                <h3 class="font-title-md text-title-md text-on-surface mb-4">Category Breakdown</h3>
+                <div style="position:relative;height:300px;">
+                    <canvas id="categoryChart"></canvas>
+                </div>
+                <div id="categoryLegend" class="mt-4 space-y-2"></div>
+            </div>
+        </div>
+        <!-- Monthly Trend (Bar) -->
+        <div class="md:col-span-7">
+            <div class="bg-surface-container-lowest rounded-xl p-6 shadow-[0px_10px_25px_rgba(0,0,0,0.03)] stitched-border">
+                <h3 class="font-title-md text-title-md text-on-surface mb-4">Monthly Trend</h3>
+                <div style="position:relative;height:300px;">
+                    <canvas id="monthlyChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Payment Methods -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter">
+        <div class="bg-surface-container-lowest rounded-xl p-6 shadow-[0px_10px_25px_rgba(0,0,0,0.03)] stitched-border">
+            <h3 class="font-title-md text-title-md text-on-surface mb-4">Payment Methods</h3>
+            <div style="position:relative;height:250px;">
+                <canvas id="paymentChart"></canvas>
+            </div>
+        </div>
+        <div class="bg-surface-container-lowest rounded-xl p-6 shadow-[0px_10px_25px_rgba(0,0,0,0.03)] stitched-border">
+            <h3 class="font-title-md text-title-md text-on-surface mb-4">Daily Spending</h3>
+            <div style="position:relative;height:250px;">
+                <canvas id="dailyChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="w-full py-8 mt-section-margin flex flex-col md:flex-row justify-between items-center border-t-2 border-dashed border-secondary-container">
+        <span class="font-headline-lg-mobile text-headline-lg-mobile font-bold text-primary mb-4 md:mb-0">ExpenseTracker</span>
+        <p class="font-body-md text-body-md text-secondary">&copy; 2026 ExpenseTracker. Financial Clarity.</p>
+    </footer>
+</div>
+</main>
+
+<script src="js/app.js"></script>
+<script>
+renderSidebar('reports');
+loadReports();
+
+const chartColors = ['#10b981','#3b82f6','#f59e0b','#8b5cf6','#06b6d4','#6366f1','#ec4899','#f97316','#6c7a71'];
+
+async function loadReports() {
+    const result = await apiFetch('/reports');
+    if (!result.success) {
+        showToast(result.error, 'error');
+        return;
+    }
+
+    const d = result.data;
+    const currentTotal = d.totalThisMonth || 0;
+    const lastTotal = d.totalLastMonth || 0;
+
+    document.getElementById('totalThisMonth').textContent = formatCurrency(currentTotal);
+    document.getElementById('totalLastMonth').textContent = formatCurrency(lastTotal);
+
+    // Month change
+    if (lastTotal > 0) {
+        const change = ((currentTotal - lastTotal) / lastTotal * 100).toFixed(0);
+        document.getElementById('monthChange').textContent = (change > 0 ? '+' : '') + change + '%';
+        document.getElementById('trendIcon').textContent = change > 0 ? 'trending_up' : 'trending_down';
+        document.getElementById('trendIcon').style.color = change > 0 ? '#ba1a1a' : '#10b981';
+    } else {
+        document.getElementById('monthChange').textContent = 'N/A';
+    }
+
+    // Category Chart
+    const cats = d.categoryBreakdown || [];
+    if (cats.length > 0) {
+        const ctx = document.getElementById('categoryChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: cats.map(c => c.category),
+                datasets: [{ data: cats.map(c => c.total), backgroundColor: chartColors.slice(0, cats.length), borderWidth: 0 }]
+            },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, cutout: '65%' }
+        });
+        // Legend
+        document.getElementById('categoryLegend').innerHTML = cats.map((c, i) => `
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <div style="width:12px;height:12px;border-radius:3px;background:${chartColors[i]};"></div>
+                    <span class="font-label-sm text-label-sm text-on-surface">${c.category}</span>
+                </div>
+                <span class="font-label-sm text-label-sm text-on-surface-variant">${formatCurrency(c.total)}</span>
+            </div>
+        `).join('');
+    }
+
+    // Monthly Trend Chart
+    const trend = d.monthlyTrend || [];
+    if (trend.length > 0) {
+        const ctx2 = document.getElementById('monthlyChart').getContext('2d');
+        new Chart(ctx2, {
+            type: 'bar',
+            data: {
+                labels: trend.map(t => t.month),
+                datasets: [{
+                    label: 'Spending',
+                    data: trend.map(t => t.total),
+                    backgroundColor: 'rgba(16, 185, 129, 0.3)',
+                    borderColor: '#10b981',
+                    borderWidth: 2,
+                    borderRadius: 8
+                }]
+            },
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { beginAtZero: true, grid: { color: '#e1e3e4' }, ticks: { font: { family: 'JetBrains Mono', size: 11 } } },
+                    x: { grid: { display: false }, ticks: { font: { family: 'JetBrains Mono', size: 11 } } }
+                }
+            }
+        });
+    }
+
+    // Payment Methods Chart
+    const payments = d.paymentMethods || [];
+    if (payments.length > 0) {
+        const ctx3 = document.getElementById('paymentChart').getContext('2d');
+        new Chart(ctx3, {
+            type: 'doughnut',
+            data: {
+                labels: payments.map(p => p.paymentMethod),
+                datasets: [{ data: payments.map(p => p.total), backgroundColor: ['#006c49','#10b981','#67b191','#97f5cc','#a6f2cf'], borderWidth: 0 }]
+            },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { font: { family: 'Manrope', size: 12 }, padding: 16 } } }, cutout: '60%' }
+        });
+    }
+
+    // Daily Spending Chart
+    const daily = d.dailySpending || [];
+    if (daily.length > 0) {
+        const ctx4 = document.getElementById('dailyChart').getContext('2d');
+        new Chart(ctx4, {
+            type: 'line',
+            data: {
+                labels: daily.map(d => d.date.split('-').slice(1).join('/')),
+                datasets: [{
+                    label: 'Daily',
+                    data: daily.map(d => d.total),
+                    borderColor: '#10b981',
+                    backgroundColor: 'rgba(16,185,129,0.08)',
+                    fill: true,
+                    tension: 0.3,
+                    pointRadius: 4,
+                    pointBackgroundColor: '#10b981',
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { beginAtZero: true, grid: { color: '#e1e3e4' }, ticks: { font: { family: 'JetBrains Mono', size: 10 } } },
+                    x: { grid: { display: false }, ticks: { font: { family: 'JetBrains Mono', size: 10 }, maxRotation: 45 } }
+                }
+            }
+        });
+    }
+}
+</script>
+</body>
+</html>

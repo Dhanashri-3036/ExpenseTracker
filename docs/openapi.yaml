@@ -1,0 +1,367 @@
+openapi: 3.0.3
+info:
+  title: ExpenseTracker REST API
+  description: |
+    RESTful Web Service API for the ExpenseTracker application.
+    Built with JAX-RS (Jersey) + MySQL + JSON.
+    
+    **Syllabus Coverage:** REST Architecture, JAX-RS, JSON, HTTP Methods, CRUD, MySQL
+  version: 1.0.0
+  contact:
+    name: ExpenseTracker
+    email: student@college.edu
+
+servers:
+  - url: http://localhost:8080/ExpenseTracker/api
+    description: Local development server (GlassFish/Payara)
+
+paths:
+  /expenses:
+    get:
+      summary: Get all expenses (with filters)
+      description: Returns paginated list of expenses with optional search, category, and date filters.
+      tags:
+        - Expenses
+      parameters:
+        - name: search
+          in: query
+          description: Search term for title or notes
+          required: false
+          schema:
+            type: string
+        - name: category
+          in: query
+          description: Filter by category
+          required: false
+          schema:
+            type: string
+            enum: [Food, Travel, Shopping, Bills, Utilities, Education, Health, Entertainment, Other]
+        - name: dateFrom
+          in: query
+          description: Start date (YYYY-MM-DD)
+          required: false
+          schema:
+            type: string
+            format: date
+        - name: dateTo
+          in: query
+          description: End date (YYYY-MM-DD)
+          required: false
+          schema:
+            type: string
+            format: date
+        - name: page
+          in: query
+          description: Page number
+          required: false
+          schema:
+            type: integer
+            default: 1
+        - name: pageSize
+          in: query
+          description: Items per page
+          required: false
+          schema:
+            type: integer
+            default: 10
+      responses:
+        '200':
+          description: Successful response with expense list
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Expense'
+                  total:
+                    type: integer
+                  page:
+                    type: integer
+                  pageSize:
+                    type: integer
+                  totalPages:
+                    type: integer
+
+    post:
+      summary: Create new expense
+      description: Creates a new expense record. Returns 201 Created on success.
+      tags:
+        - Expenses
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExpenseInput'
+      responses:
+        '201':
+          description: Expense created successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+                  expense:
+                    $ref: '#/components/schemas/Expense'
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /expenses/{id}:
+    get:
+      summary: Get expense by ID
+      description: Returns a single expense by its ID.
+      tags:
+        - Expenses
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Expense found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Expense'
+        '404':
+          description: Expense not found
+
+    put:
+      summary: Update expense
+      description: Updates an existing expense by ID.
+      tags:
+        - Expenses
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExpenseInput'
+      responses:
+        '200':
+          description: Expense updated successfully
+        '400':
+          description: Validation error
+        '404':
+          description: Expense not found
+
+    delete:
+      summary: Delete expense
+      description: Deletes an expense by ID. Returns 204 No Content on success.
+      tags:
+        - Expenses
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '204':
+          description: Expense deleted successfully
+        '404':
+          description: Expense not found
+        '500':
+          description: Server error
+
+  /dashboard:
+    get:
+      summary: Get dashboard data
+      description: Returns aggregated dashboard statistics for the current month.
+      tags:
+        - Dashboard
+      responses:
+        '200':
+          description: Dashboard data
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  totalThisMonth:
+                    type: number
+                    example: 15748.00
+                  totalLastMonth:
+                    type: number
+                  expenseCount:
+                    type: integer
+                    example: 12
+                  recentExpenses:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Expense'
+                  topCategories:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        category:
+                          type: string
+                        total:
+                          type: number
+                        count:
+                          type: integer
+
+  /reports:
+    get:
+      summary: Get reports data
+      description: Returns analytics data including category breakdown, monthly trends, and payment methods.
+      tags:
+        - Reports
+      responses:
+        '200':
+          description: Reports data
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  categoryBreakdown:
+                    type: array
+                  monthlyTrend:
+                    type: array
+                  paymentMethods:
+                    type: array
+                  dailySpending:
+                    type: array
+                  totalThisMonth:
+                    type: number
+                  totalLastMonth:
+                    type: number
+
+  /insights:
+    get:
+      summary: Get spending insights
+      description: Returns AI-style insights generated from expense data analysis.
+      tags:
+        - Insights
+      responses:
+        '200':
+          description: List of insights
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    type:
+                      type: string
+                      enum: [info, warning, success]
+                    icon:
+                      type: string
+                    title:
+                      type: string
+                    message:
+                      type: string
+
+  /categories:
+    get:
+      summary: Get valid categories
+      description: Returns the list of valid expense categories.
+      tags:
+        - Categories
+      responses:
+        '200':
+          description: List of categories
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: string
+              example: ["Food", "Travel", "Shopping", "Bills", "Utilities", "Education", "Health", "Entertainment", "Other"]
+
+components:
+  schemas:
+    Expense:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        title:
+          type: string
+          example: "Grocery Shopping"
+        amount:
+          type: number
+          format: double
+          example: 1500.00
+        category:
+          type: string
+          example: "Food"
+        expenseDate:
+          type: string
+          format: date
+          example: "2026-08-01"
+        paymentMethod:
+          type: string
+          example: "UPI"
+        notes:
+          type: string
+          example: "Weekly groceries from FreshMart"
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    ExpenseInput:
+      type: object
+      required:
+        - title
+        - amount
+        - category
+        - expenseDate
+        - paymentMethod
+      properties:
+        title:
+          type: string
+          example: "Lunch"
+        amount:
+          type: number
+          format: double
+          example: 250.00
+        category:
+          type: string
+          example: "Food"
+        expenseDate:
+          type: string
+          format: date
+          example: "2026-08-26"
+        paymentMethod:
+          type: string
+          example: "Cash"
+        notes:
+          type: string
+          example: "Lunch at cafe"
+
+    Error:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: false
+        error:
+          type: string
+          example: "Title is required."

@@ -1,0 +1,258 @@
+{
+  "info": {
+    "name": "ExpenseTracker API",
+    "description": "REST API collection for ExpenseTracker - Financial Clarity",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Dashboard",
+      "item": [
+        {
+          "name": "GET Dashboard",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/ExpenseTracker/api/dashboard",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["ExpenseTracker", "api", "dashboard"]
+            },
+            "description": "Returns dashboard summary: total this month, expense count, recent expenses, top categories."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Expenses - CRUD",
+      "item": [
+        {
+          "name": "GET All Expenses",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/ExpenseTracker/api/expenses?page=1&pageSize=10",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["ExpenseTracker", "api", "expenses"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "pageSize", "value": "10" }
+              ]
+            },
+            "description": "Returns paginated list of all expenses."
+          },
+          "response": []
+        },
+        {
+          "name": "GET Expenses - Search",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/ExpenseTracker/api/expenses?search=lunch&page=1&pageSize=10",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["ExpenseTracker", "api", "expenses"],
+              "query": [
+                { "key": "search", "value": "lunch" },
+                { "key": "page", "value": "1" },
+                { "key": "pageSize", "value": "10" }
+              ]
+            },
+            "description": "Search expenses by title or notes."
+          },
+          "response": []
+        },
+        {
+          "name": "GET Expenses - Filter by Category",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/ExpenseTracker/api/expenses?category=Food&page=1&pageSize=10",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["ExpenseTracker", "api", "expenses"],
+              "query": [
+                { "key": "category", "value": "Food" },
+                { "key": "page", "value": "1" },
+                { "key": "pageSize", "value": "10" }
+              ]
+            },
+            "description": "Filter expenses by category."
+          },
+          "response": []
+        },
+        {
+          "name": "GET Expenses - Date Range",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/ExpenseTracker/api/expenses?dateFrom=2026-08-01&dateTo=2026-08-15&page=1&pageSize=10",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["ExpenseTracker", "api", "expenses"],
+              "query": [
+                { "key": "dateFrom", "value": "2026-08-01" },
+                { "key": "dateTo", "value": "2026-08-15" },
+                { "key": "page", "value": "1" },
+                { "key": "pageSize", "value": "10" }
+              ]
+            },
+            "description": "Filter expenses by date range."
+          },
+          "response": []
+        },
+        {
+          "name": "GET Expense by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/ExpenseTracker/api/expenses/1",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["ExpenseTracker", "api", "expenses", "1"]
+            },
+            "description": "Get a single expense by ID."
+          },
+          "response": []
+        },
+        {
+          "name": "POST Create Expense",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Coffee\",\n  \"amount\": 150,\n  \"category\": \"Food\",\n  \"expenseDate\": \"2026-08-26\",\n  \"paymentMethod\": \"UPI\",\n  \"notes\": \"Morning coffee at cafe\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8080/ExpenseTracker/api/expenses",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["ExpenseTracker", "api", "expenses"]
+            },
+            "description": "Create a new expense. Returns 201 Created."
+          },
+          "response": []
+        },
+        {
+          "name": "PUT Update Expense",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Updated Coffee\",\n  \"amount\": 200,\n  \"category\": \"Food\",\n  \"expenseDate\": \"2026-08-26\",\n  \"paymentMethod\": \"Cash\",\n  \"notes\": \"Updated notes\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8080/ExpenseTracker/api/expenses/1",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["ExpenseTracker", "api", "expenses", "1"]
+            },
+            "description": "Update an existing expense by ID."
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE Expense",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/ExpenseTracker/api/expenses/1",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["ExpenseTracker", "api", "expenses", "1"]
+            },
+            "description": "Delete an expense by ID. Returns 204 No Content."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Reports",
+      "item": [
+        {
+          "name": "GET Reports",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/ExpenseTracker/api/reports",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["ExpenseTracker", "api", "reports"]
+            },
+            "description": "Returns reports data: category breakdown, monthly trend, payment methods, daily spending."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Insights",
+      "item": [
+        {
+          "name": "GET Insights",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/ExpenseTracker/api/insights",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["ExpenseTracker", "api", "insights"]
+            },
+            "description": "Returns spending insights based on expense analysis."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Categories",
+      "item": [
+        {
+          "name": "GET Categories",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/ExpenseTracker/api/categories",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["ExpenseTracker", "api", "categories"]
+            },
+            "description": "Returns list of valid expense categories."
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

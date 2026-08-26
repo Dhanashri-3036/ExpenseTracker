@@ -1,0 +1,9 @@
+# Use this workspace to collaborate
+workspace:
+  id: 29102c28-081c-4b61-886d-5417ddc3350a
+
+localResources:
+  collections:
+    - ../docs/postman_collection.json
+  specs:
+    - ../docs/openapi.yaml

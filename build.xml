@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    ExpenseTracker - Financial Clarity
+    NetBeans Ant Build File
+    T.Y.B.Sc.C.S. | Semester V | Web Services
+-->
+<project name="ExpenseTracker" default="default" basedir=".">
+
+    <description>Builds, tests, and runs the ExpenseTracker web application.</description>
+
+    <import file="nbproject/build-impl.xml"/>
+
+    <!--
+    ============================================================
+    TARGETS YOU CAN OVERRIDE
+    ============================================================
+    -pre-init:                 called before initialization
+    -post-init:                called after initialization
+    -pre-compile:              called before javac compilation
+    -post-compile:             called after javac compilation
+    -pre-compile-single:       called before javac for single file
+    -post-compile-single:      called after javac for single file
+    -pre-dist:                 called before WAR building
+    -post-dist:                called after WAR building
+    -pre-clean:                called before cleaning
+    -post-clean:               called after cleaning
+    ============================================================
+    -->
+
+    <!-- Force-delete build directory to avoid file-lock issues with GlassFish -->
+    <target name="-pre-clean">
+        <delete includeemptydirs="true" failonerror="false">
+            <fileset dir="${build.dir}" includes="**/*"/>
+        </delete>
+        <delete dir="${build.dir}" failonerror="false"/>
+    </target>
+
+</project>

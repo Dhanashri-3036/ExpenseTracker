@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>Dashboard - ExpenseTracker</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+<script>
+tailwind.config = {
+    theme: {
+        extend: {
+            colors: {
+                "on-primary": "#ffffff", "error-container": "#ffdad6", "secondary": "#006c4e",
+                "primary-container": "#10b981", "outline-variant": "#bbcabf", "surface-bright": "#f8f9fa",
+                "surface": "#f8f9fa", "tertiary": "#1b6b4f", "tertiary-fixed": "#a6f2cf",
+                "on-primary-container": "#00422b", "on-tertiary-container": "#00422e",
+                "primary-fixed": "#6ffbbe", "surface-tint": "#006c49",
+                "surface-container-high": "#e7e8e9", "secondary-fixed-dim": "#7bd8b1",
+                "surface-variant": "#e1e3e4", "inverse-primary": "#4edea3",
+                "secondary-container": "#97f5cc", "on-primary-fixed": "#002113",
+                "tertiary-fixed-dim": "#8bd6b4", "on-secondary": "#ffffff",
+                "surface-container-lowest": "#ffffff", "primary": "#006c49",
+                "on-secondary-container": "#007353", "on-tertiary-fixed": "#002115",
+                "inverse-surface": "#2e3132", "outline": "#6c7a71",
+                "inverse-on-surface": "#f0f1f2", "on-primary-fixed-variant": "#005236",
+                "on-surface": "#191c1d", "surface-container-low": "#f3f4f5",
+                "tertiary-container": "#67b191", "on-secondary-fixed": "#002115",
+                "primary-fixed-dim": "#4edea3", "surface-container": "#edeeef",
+                "on-error": "#ffffff", "on-secondary-fixed-variant": "#00513a",
+                "on-error-container": "#93000a", "surface-dim": "#d9dadb",
+                "error": "#ba1a1a", "on-background": "#191c1d", "background": "#f8f9fa",
+                "surface-container-highest": "#e1e3e4", "on-surface-variant": "#3c4a42",
+                "secondary-fixed": "#97f5cc", "on-tertiary": "#ffffff",
+                "on-tertiary-fixed-variant": "#00513a"
+            },
+            borderRadius: { DEFAULT: "0.25rem", lg: "0.5rem", xl: "0.75rem", full: "9999px" },
+            spacing: { "gutter": "24px", "section-margin": "48px", "card-gap": "24px", "base": "8px", "container-padding": "32px" },
+            fontFamily: { "headline-lg": ["Manrope"], "display-lg": ["Manrope"], "label-sm": ["JetBrains Mono"], "body-md": ["Manrope"], "headline-lg-mobile": ["Manrope"], "title-md": ["Manrope"] },
+            fontSize: {
+                "headline-lg": ["24px", { lineHeight: "32px", fontWeight: "700" }],
+                "display-lg": ["40px", { lineHeight: "48px", letterSpacing: "-0.02em", fontWeight: "800" }],
+                "label-sm": ["13px", { lineHeight: "16px", letterSpacing: "0.05em", fontWeight: "500" }],
+                "body-md": ["16px", { lineHeight: "24px", fontWeight: "400" }],
+                "headline-lg-mobile": ["20px", { lineHeight: "28px", fontWeight: "700" }],
+                "title-md": ["18px", { lineHeight: "24px", fontWeight: "600" }]
+            }
+        }
+    }
+}
+</script>
+</head>
+<body class="bg-background text-on-background font-body-md h-screen overflow-hidden flex selection:bg-primary-container selection:text-on-primary-container">
+
+<!-- Sidebar -->
+<aside id="sidebar" class="hidden md:flex flex-col h-screen w-64 fixed left-0 top-0 bg-surface shadow-md border-r-2 border-dashed border-secondary-container z-20"></aside>
+
+<!-- Main Content -->
+<main class="flex-1 overflow-y-auto w-full md:ml-64 bg-surface-container-low">
+<div class="max-w-[1440px] mx-auto p-container-padding">
+    <!-- Header -->
+    <header class="mb-section-margin">
+        <h1 class="font-display-lg text-display-lg text-on-background mb-2">Dashboard</h1>
+        <p class="font-body-md text-body-md text-outline">Overview of your financial clarity.</p>
+    </header>
+
+    <!-- Summary Cards Row -->
+    <div class="grid grid-cols-1 md:grid-cols-12 gap-gutter mb-gutter">
+        <!-- Total This Month -->
+        <div class="md:col-span-4 bg-primary text-on-primary rounded-xl p-6 shadow-sm stitched-border-primary transform hover:scale-[1.01] transition-transform">
+            <div class="flex flex-col items-center justify-center py-4">
+                <span class="material-symbols-outlined text-4xl mb-2 opacity-80" style="font-variation-settings:'FILL' 1;">attach_money</span>
+                <h2 id="totalThisMonth" class="font-display-lg text-display-lg tracking-tight mb-1">--</h2>
+                <p class="font-label-sm text-label-sm opacity-90 uppercase tracking-widest">Total This Month</p>
+            </div>
+        </div>
+        <!-- Expense Count -->
+        <div class="md:col-span-4 bg-surface-container-lowest rounded-xl p-6 shadow-[0px_10px_25px_rgba(0,0,0,0.03)] stitched-border">
+            <div class="flex flex-col items-center justify-center py-4">
+                <span class="material-symbols-outlined text-4xl mb-2 text-primary" style="font-variation-settings:'FILL' 1;">receipt_long</span>
+                <h2 id="expenseCount" class="font-display-lg text-display-lg tracking-tight mb-1 text-on-surface">--</h2>
+                <p class="font-label-sm text-label-sm text-outline uppercase tracking-widest">Expenses This Month</p>
+            </div>
+        </div>
+        <!-- Last Month -->
+        <div class="md:col-span-4 bg-surface-container-lowest rounded-xl p-6 shadow-[0px_10px_25px_rgba(0,0,0,0.03)] stitched-border">
+            <div class="flex flex-col items-center justify-center py-4">
+                <span class="material-symbols-outlined text-4xl mb-2 text-tertiary" style="font-variation-settings:'FILL' 1;">history</span>
+                <h2 id="totalLastMonth" class="font-display-lg text-display-lg tracking-tight mb-1 text-on-surface">--</h2>
+                <p class="font-label-sm text-label-sm text-outline uppercase tracking-widest">Last Month</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-12 gap-gutter">
+        <!-- Top Categories -->
+        <div class="md:col-span-4">
+            <div class="bg-surface-container-lowest rounded-xl p-6 shadow-[0px_10px_25px_rgba(0,0,0,0.03)] stitched-border">
+                <h3 class="font-title-md text-title-md text-on-surface mb-6">Top Categories</h3>
+                <div id="topCategories" class="space-y-6">
+                    <div class="loading-overlay"><div class="spinner"></div></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Expenses -->
+        <div class="md:col-span-8">
+            <div class="bg-surface-container-lowest rounded-xl p-6 shadow-[0px_10px_25px_rgba(0,0,0,0.03)] stitched-border h-full flex flex-col">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="font-title-md text-title-md text-on-surface">Recent Expenses</h3>
+                    <a href="expenses.html" class="text-primary hover:text-on-primary-container transition-colors font-label-sm text-label-sm">View All</a>
+                </div>
+                <div id="recentExpenses" class="space-y-4 flex-1">
+                    <div class="loading-overlay"><div class="spinner"></div></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="w-full py-8 mt-section-margin flex flex-col md:flex-row justify-between items-center border-t-2 border-dashed border-secondary-container">
+        <span class="font-headline-lg-mobile text-headline-lg-mobile font-bold text-primary mb-4 md:mb-0">ExpenseTracker</span>
+        <p class="font-body-md text-body-md text-secondary text-center md:text-left">&copy; 2026 ExpenseTracker. Financial Clarity.</p>
+    </footer>
+</div>
+</main>
+
+<!-- FAB -->
+<a href="add-expense.html" class="fixed bottom-8 right-8 w-16 h-16 bg-primary text-on-primary rounded-full shadow-[0px_10px_25px_rgba(0,108,73,0.3)] flex items-center justify-center hover:scale-105 transition-transform z-30 stitched-border-primary" style="text-decoration:none;">
+    <span class="material-symbols-outlined text-3xl">add</span>
+</a>
+
+<script src="js/app.js"></script>
+<script>
+// Initialize
+renderSidebar('dashboard');
+loadDashboard();
+
+async function loadDashboard() {
+    const result = await apiFetch('/dashboard');
+    if (!result.success) {
+        showToast(result.error, 'error');
+        return;
+    }
+
+    const d = result.data;
+
+    // Summary cards
+    document.getElementById('totalThisMonth').textContent = formatCurrency(d.totalThisMonth || 0);
+    document.getElementById('expenseCount').textContent = d.expenseCount || 0;
+    document.getElementById('totalLastMonth').textContent = formatCurrency(d.totalLastMonth || 0);
+
+    // Top Categories
+    const catContainer = document.getElementById('topCategories');
+    const cats = d.topCategories || [];
+    if (cats.length === 0) {
+        catContainer.innerHTML = '<p style="font-family:Manrope;color:#6c7a71;font-size:14px;">No data yet.</p>';
+    } else {
+        const maxTotal = Math.max(...cats.map(c => c.total));
+        catContainer.innerHTML = cats.map(cat => {
+            const pct = Math.round((cat.total / maxTotal) * 100);
+            const icon = getCategoryIcon(cat.category);
+            return `
+                <div>
+                    <div class="flex justify-between font-label-sm text-label-sm mb-2">
+                        <span class="text-on-surface flex items-center gap-2">
+                            <span class="material-symbols-outlined" style="font-size:18px;color:${getCategoryColor(cat.category)};">${icon}</span>
+                            ${cat.category}
+                        </span>
+                        <span class="text-on-surface-variant">${formatCurrency(cat.total)}</span>
+                    </div>
+                    <div class="w-full bg-surface-variant rounded-full h-2 overflow-hidden">
+                        <div class="bg-primary-container h-2 rounded-full" style="width:${pct}%"></div>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    // Recent Expenses
+    const recentContainer = document.getElementById('recentExpenses');
+    const recent = d.recentExpenses || [];
+    if (recent.length === 0) {
+        recentContainer.innerHTML = `
+            <div class="empty-state">
+                <span class="material-symbols-outlined">inbox</span>
+                <p>No expenses yet.</p>
+                <a href="add-expense.html" style="display:inline-block;margin-top:12px;padding:10px 20px;background:#10b981;color:#fff;border-radius:8px;text-decoration:none;font-weight:600;font-size:14px;">Add Expense</a>
+            </div>
+        `;
+    } else {
+        recentContainer.innerHTML = recent.map(exp => {
+            const icon = getCategoryIcon(exp.category);
+            return `
+                <div class="flex items-center justify-between p-4 bg-surface rounded-lg hover:bg-surface-container transition-colors cursor-pointer group">
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-lg flex items-center justify-center text-primary group-hover:bg-primary-container group-hover:text-on-primary transition-colors" style="background:${getCategoryColor(exp.category)}20;">
+                            <span class="material-symbols-outlined" style="font-variation-settings:'FILL' 1;">${icon}</span>
+                        </div>
+                        <div>
+                            <h4 class="font-title-md text-title-md text-on-surface">${exp.title}</h4>
+                            <p class="font-label-sm text-label-sm text-outline">${formatDate(exp.expenseDate)} &middot; ${exp.category}</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <span class="font-title-md text-title-md text-on-surface font-bold">${formatCurrency(exp.amount)}</span>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+}
+</script>
+</body>
+</html>

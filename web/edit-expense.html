@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>Edit Expense - ExpenseTracker</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+<script>
+tailwind.config = {
+    theme: {
+        extend: {
+            colors: {
+                "on-primary": "#ffffff", "error-container": "#ffdad6", "secondary": "#006c4e",
+                "primary-container": "#10b981", "outline-variant": "#bbcabf", "surface-bright": "#f8f9fa",
+                "surface": "#f8f9fa", "tertiary": "#1b6b4f", "on-primary-container": "#00422b",
+                "primary-fixed": "#6ffbbe", "surface-container-high": "#e7e8e9",
+                "secondary-container": "#97f5cc", "surface-variant": "#e1e3e4",
+                "surface-container-lowest": "#ffffff", "primary": "#006c49",
+                "on-secondary-container": "#007353", "inverse-surface": "#2e3132",
+                "outline": "#6c7a71", "inverse-on-surface": "#f0f1f2",
+                "on-surface": "#191c1d", "surface-container-low": "#f3f4f5",
+                "tertiary-container": "#67b191", "surface-container": "#edeeef",
+                "on-error": "#ffffff", "on-error-container": "#93000a",
+                "surface-dim": "#d9dadb", "error": "#ba1a1a", "on-background": "#191c1d",
+                "background": "#f8f9fa", "surface-container-highest": "#e1e3e4",
+                "on-surface-variant": "#3c4a42", "secondary-fixed": "#97f5cc",
+                "on-secondary": "#ffffff"
+            },
+            borderRadius: { DEFAULT: "0.25rem", lg: "0.5rem", xl: "0.75rem", full: "9999px" },
+            spacing: { "gutter": "24px", "section-margin": "48px", "card-gap": "24px", "base": "8px", "container-padding": "32px" },
+            fontFamily: { "headline-lg": ["Manrope"], "display-lg": ["Manrope"], "label-sm": ["JetBrains Mono"], "body-md": ["Manrope"], "headline-lg-mobile": ["Manrope"], "title-md": ["Manrope"] },
+            fontSize: {
+                "headline-lg": ["24px", { lineHeight: "32px", fontWeight: "700" }],
+                "display-lg": ["40px", { lineHeight: "48px", letterSpacing: "-0.02em", fontWeight: "800" }],
+                "label-sm": ["13px", { lineHeight: "16px", letterSpacing: "0.05em", fontWeight: "500" }],
+                "body-md": ["16px", { lineHeight: "24px", fontWeight: "400" }],
+                "headline-lg-mobile": ["20px", { lineHeight: "28px", fontWeight: "700" }],
+                "title-md": ["18px", { lineHeight: "24px", fontWeight: "600" }]
+            },
+            boxShadow: { "soft": "0px 10px 25px rgba(0,0,0,0.03)" }
+        }
+    }
+}
+</script>
+</head>
+<body class="bg-background text-on-surface font-body-md antialiased overflow-x-hidden">
+
+<!-- Sidebar -->
+<aside id="sidebar" class="hidden md:flex flex-col h-screen w-64 fixed left-0 top-0 bg-surface shadow-md border-r-2 border-dashed border-secondary-container z-20"></aside>
+
+<!-- Main Content -->
+<main class="md:ml-64 pt-8 pb-16 px-4 md:px-8 max-w-[1440px] mx-auto min-h-screen">
+    <div class="flex items-center gap-4 mb-8">
+        <a href="expenses.html" class="text-on-surface-variant hover:text-primary transition-colors" style="text-decoration:none;">
+            <span class="material-symbols-outlined">arrow_back</span>
+        </a>
+        <h2 class="font-display-lg text-display-lg text-on-surface">Edit Expense</h2>
+    </div>
+
+    <div class="max-w-2xl mx-auto">
+        <div id="formContainer">
+            <div class="loading-overlay"><div class="spinner"></div><span style="font-family:'Manrope';color:#6c7a71;font-size:14px;">Loading expense...</span></div>
+        </div>
+    </div>
+</main>
+
+<script src="js/app.js"></script>
+<script>
+renderSidebar('expenses');
+
+// Get expense ID from URL
+const params = new URLSearchParams(window.location.search);
+const expenseId = params.get('id');
+
+if (!expenseId) {
+    window.location.href = 'expenses.html';
+} else {
+    loadExpense(expenseId);
+}
+
+async function loadExpense(id) {
+    const result = await apiFetch('/expenses/' + id);
+    if (!result.success) {
+        showToast('Expense not found.', 'error');
+        setTimeout(() => window.location.href = 'expenses.html', 1500);
+        return;
+    }
+
+    const exp = result.data;
+    const container = document.getElementById('formContainer');
+
+    container.innerHTML = `
+        <div class="bg-surface-container-lowest rounded-xl shadow-soft p-container-padding stitched-border relative">
+            <form id="expenseForm" class="flex flex-col gap-6" onsubmit="return false;">
+                <div class="flex flex-col gap-2">
+                    <label class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider" for="title">Title</label>
+                    <div class="relative flex items-center input-glow rounded-lg border border-outline-variant/50 bg-emerald-50 transition-all duration-200">
+                        <span class="material-symbols-outlined absolute left-4 text-emerald-600">title</span>
+                        <input class="w-full bg-transparent border-none py-3 pl-12 pr-4 font-body-md text-body-md text-on-surface focus:ring-0" id="title" type="text" value="${exp.title}" required>
+                    </div>
+                    <span id="titleError" class="text-error text-xs hidden">Title is required.</span>
+                </div>
+                <div class="flex flex-col gap-2">
+                    <label class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider" for="amount">Amount</label>
+                    <div class="relative flex items-center input-glow rounded-lg border border-outline-variant/50 bg-emerald-50 transition-all duration-200">
+                        <span class="material-symbols-outlined absolute left-4 text-emerald-600">currency_rupee</span>
+                        <input class="w-full bg-transparent border-none py-4 pl-12 pr-4 font-headline-lg text-headline-lg text-on-surface focus:ring-0" id="amount" type="number" step="0.01" min="0.01" value="${exp.amount}" required>
+                    </div>
+                    <span id="amountError" class="text-error text-xs hidden">Amount must be greater than 0.</span>
+                </div>
+                <div class="flex flex-col gap-2">
+                    <label class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider" for="category">Category</label>
+                    <div class="relative flex items-center input-glow rounded-lg border border-outline-variant/50 bg-emerald-50 transition-all duration-200">
+                        <span class="material-symbols-outlined absolute left-4 text-emerald-600">category</span>
+                        <select class="w-full bg-transparent border-none py-3 pl-12 pr-10 font-body-md text-body-md text-on-surface focus:ring-0 appearance-none cursor-pointer" id="category" required></select>
+                        <span class="material-symbols-outlined absolute right-4 text-outline-variant pointer-events-none">expand_more</span>
+                    </div>
+                    <span id="categoryError" class="text-error text-xs hidden">Please select a category.</span>
+                </div>
+                <div class="flex flex-col gap-2">
+                    <label class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider" for="date">Date</label>
+                    <div class="relative flex items-center input-glow rounded-lg border border-outline-variant/50 bg-emerald-50 transition-all duration-200">
+                        <span class="material-symbols-outlined absolute left-4 text-emerald-600">calendar_today</span>
+                        <input class="w-full bg-transparent border-none py-3 pl-12 pr-4 font-body-md text-body-md text-on-surface focus:ring-0" id="date" type="date" value="${exp.expenseDate}" required>
+                    </div>
+                    <span id="dateError" class="text-error text-xs hidden">Please select a valid date.</span>
+                </div>
+                <div class="flex flex-col gap-2">
+                    <label class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider" for="paymentMethod">Payment Method</label>
+                    <div class="relative flex items-center input-glow rounded-lg border border-outline-variant/50 bg-emerald-50 transition-all duration-200">
+                        <span class="material-symbols-outlined absolute left-4 text-emerald-600">payments</span>
+                        <select class="w-full bg-transparent border-none py-3 pl-12 pr-10 font-body-md text-body-md text-on-surface focus:ring-0 appearance-none cursor-pointer" id="paymentMethod" required></select>
+                        <span class="material-symbols-outlined absolute right-4 text-outline-variant pointer-events-none">expand_more</span>
+                    </div>
+                    <span id="paymentError" class="text-error text-xs hidden">Please select a payment method.</span>
+                </div>
+                <div class="flex flex-col gap-2">
+                    <label class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider" for="notes">Notes (Optional)</label>
+                    <div class="relative flex input-glow rounded-lg border border-outline-variant/50 bg-emerald-50 transition-all duration-200">
+                        <textarea class="w-full bg-transparent border-none py-3 px-4 font-body-md text-body-md text-on-surface focus:ring-0 resize-none" id="notes" rows="3">${exp.notes || ''}</textarea>
+                    </div>
+                </div>
+                <div class="flex gap-4 mt-4">
+                    <button type="button" id="saveBtn" onclick="updateExpense(${exp.id})" class="flex-1 bg-emerald-500 hover:bg-emerald-600 text-white font-title-md text-title-md py-4 rounded-xl shadow-md hover:shadow-lg transition-all duration-200 relative overflow-hidden group">
+                        <span class="relative z-10 flex items-center justify-center gap-2">
+                            <span class="material-symbols-outlined">save</span>
+                            Update Expense
+                        </span>
+                        <div class="absolute inset-1 border border-dashed border-white/30 rounded-lg pointer-events-none"></div>
+                    </button>
+                    <a href="expenses.html" class="px-8 py-4 bg-surface-container text-on-surface-variant rounded-xl font-title-md text-title-md hover:bg-surface-container-high transition-colors flex items-center justify-center" style="text-decoration:none;">
+                        Cancel
+                    </a>
+                </div>
+            </form>
+        </div>
+    `;
+
+    populateCategoryDropdown('category', exp.category);
+    populatePaymentDropdown('paymentMethod', exp.paymentMethod);
+}
+
+async function updateExpense(id) {
+    document.querySelectorAll('[id$="Error"]').forEach(el => el.classList.add('hidden'));
+
+    const title = document.getElementById('title').value.trim();
+    const amount = parseFloat(document.getElementById('amount').value);
+    const category = document.getElementById('category').value;
+    const date = document.getElementById('date').value;
+    const paymentMethod = document.getElementById('paymentMethod').value;
+    const notes = document.getElementById('notes').value.trim();
+
+    let hasError = false;
+    if (!title) { document.getElementById('titleError').classList.remove('hidden'); hasError = true; }
+    if (!amount || amount <= 0) { document.getElementById('amountError').classList.remove('hidden'); hasError = true; }
+    if (!category) { document.getElementById('categoryError').classList.remove('hidden'); hasError = true; }
+    if (!date) { document.getElementById('dateError').classList.remove('hidden'); hasError = true; }
+    if (!paymentMethod) { document.getElementById('paymentError').classList.remove('hidden'); hasError = true; }
+    if (hasError) return;
+
+    const btn = document.getElementById('saveBtn');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="relative z-10 flex items-center justify-center gap-2"><div class="spinner" style="width:20px;height:20px;border-width:3px;"></div> Updating...</span>';
+
+    const result = await apiFetch('/expenses/' + id, {
+        method: 'PUT',
+        body: JSON.stringify({ title, amount, category, expenseDate: date, paymentMethod, notes })
+    });
+
+    if (result.success) {
+        showToast('Expense updated successfully!', 'success');
+        setTimeout(() => window.location.href = 'expenses.html', 1000);
+    } else {
+        showToast(result.error || 'Unable to update expense.', 'error');
+        btn.disabled = false;
+        btn.innerHTML = '<span class="relative z-10 flex items-center justify-center gap-2"><span class="material-symbols-outlined">save</span> Update Expense</span>';
+    }
+}
+</script>
+</body>
+</html>
